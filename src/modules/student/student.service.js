@@ -10,7 +10,6 @@ export const createStudentService =
       guardianName,
       mobile,
       email,
-      password,
       course,
       year,
     } = data;
@@ -29,7 +28,7 @@ export const createStudentService =
 
     // Hash password
     const hashedPassword =
-      await bcrypt.hash(password, 10);
+      await bcrypt.hash(mobile, 10);
 
     // Transaction
     const result =
@@ -118,3 +117,41 @@ export const createStudentService =
 
     return result;
   };
+
+export const getStudentsService = async (collegeId) => {
+  const students = await prisma.student.findMany({
+    where: {
+      collegeId: collegeId,
+    },
+    include: {
+      user: {
+        select: {
+          email: true,
+        },
+      },
+      college: {
+        select: {
+          name: true,
+        }
+      }
+    },
+    orderBy: {
+      createdAt: 'desc',
+    }
+  });
+
+  return students.map(s => ({
+    id: s.id,
+    name: s.fullName,
+    mobile: s.mobile,
+    email: s.user?.email || s.email || '',
+    course: s.course || 'N/A',
+    college: s.college?.name || 'N/A',
+    category: 'General', 
+    dob: 'N/A',
+    sex: 'N/A',
+    fatherName: s.guardianName || 'N/A',
+    rank: 'N/A',
+    session: s.year || '2025-26'
+  }));
+};

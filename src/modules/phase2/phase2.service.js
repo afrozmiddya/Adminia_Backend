@@ -2,6 +2,7 @@ import { prisma }from "../../config/db.js";
 import merge from "deepmerge";
 import {ALLOWED_PHASE2_KEYS,} from "../../constants/phase2.constants.js";
 import {validatePhase2Submission} from "../../validations/phase2.validation.js";
+import { workflowService } from "../../services/workflow.service.js";
 
 export const getMyPhase2Service =
     async (userId) => {
@@ -148,42 +149,9 @@ export const savePhase2DraftService =
             throw error;
         }
 
-        // Phase check
-        if (
-            application.phase !== 2
-        ) {
+        // Use Workflow Service to check if editing is allowed
+        workflowService.canEdit(application, 2, phaseSetting);
 
-            const error =
-                new Error(
-                    "Phase 2 is not active"
-                );
-
-            error.status = 403;
-
-            throw error;
-        }
-
-        // Edit lock
-        const ALLOWED_EDIT_STATUSES = [
-            "DRAFT",
-            "NEEDS_CORRECTION",
-        ];
-
-        if (
-            !ALLOWED_EDIT_STATUSES.includes(
-                application.status
-            )
-        ) {
-
-            const error =
-                new Error(
-                    "Application cannot be edited"
-                );
-
-            error.status = 403;
-
-            throw error;
-        }
         const incomingSections =
             Object.keys(
                 formData?.phase2 || {}
@@ -309,45 +277,9 @@ export const submitPhase2Service =
         }
 
         // Phase 1 approval check
-        // Phase check
-        if (
-            application.phase !== 2
-        ) {
-
-            const error =
-                new Error(
-                    "Phase 2 is not active"
-                );
-
-            error.status = 403;
-
-            throw error;
-        }
-
-        // Submit lock
-        const ALLOWED_SUBMIT_STATUSES = [
-            "DRAFT",
-            "NEEDS_CORRECTION",
-        ];
-
-        if (
-            !ALLOWED_SUBMIT_STATUSES.includes(
-                application.status
-            )
-        ) {
-
-            const error =
-                new Error(
-                    "Application cannot be submitted"
-                );
-
-            error.status = 403;
-
-            throw error;
-        }
-
-    
-
+        // Use Workflow Service to check if submission is allowed
+        workflowService.canSubmit(application, 2, phaseSetting);
+        
         // Validation
         const errors =
             validatePhase2Submission(
@@ -376,8 +308,7 @@ export const submitPhase2Service =
                 },
 
                 data: {
-                    status:
-                        "SUBMITTED",
+                    status: workflowService.transitionStatus(application.status, "SUBMIT"),
 
                     phase: 2,
 

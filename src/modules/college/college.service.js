@@ -11,7 +11,6 @@ export const registerCollegeService = async (
     collegeName,
     mobile,
     email,
-    password,
     location,
   } = data;
 
@@ -29,7 +28,7 @@ export const registerCollegeService = async (
 
   // Hash password
   const hashedPassword =
-    await bcrypt.hash(password, 10);
+    await bcrypt.hash(mobile, 10);
 
   // Transaction
   const result = await prisma.$transaction(

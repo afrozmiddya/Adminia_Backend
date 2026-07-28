@@ -1,4 +1,4 @@
-import { uploadDocumentService, getMyDocumentsService, verifyDocumentService, rejectDocumentService, getApplicationDocumentsService } from "./document.service.js";
+import { uploadDocumentService, getMyDocumentsService, verifyDocumentService, rejectDocumentService, getApplicationDocumentsService, getAllCollegeDocumentsService } from "./document.service.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
 import { successResponse } from "../../utils/response.js";
 // ==============================
@@ -112,5 +112,24 @@ export const getApplicationDocuments =
                 data: result,
             });
 
+        }
+    );
+
+// ==============================
+// GET ALL COLLEGE DOCUMENTS
+// ==============================
+
+export const getAllCollegeDocuments =
+    asyncHandler(
+        async (req, res) => {
+            const result =
+                await getAllCollegeDocumentsService(
+                    req.user.collegeId
+                );
+
+            return successResponse(res, {
+                message: "College documents fetched successfully",
+                data: result,
+            });
         }
     );

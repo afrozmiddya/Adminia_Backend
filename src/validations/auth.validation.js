@@ -5,7 +5,7 @@ export const loginSchema =
     z.object({
 
         email:
-            z.email(
+            z.string().email(
                 "Valid email required"
             ),
 

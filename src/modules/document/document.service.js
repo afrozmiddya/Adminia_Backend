@@ -817,3 +817,39 @@ export const rejectDocumentService = async (
     return updated;
 
 };
+
+export const getAllCollegeDocumentsService = async (collegeId) => {
+    const students = await prisma.student.findMany({
+        where: { collegeId },
+        include: {
+            applications: {
+                include: { documents: true }
+            }
+        },
+        orderBy: { createdAt: 'desc' }
+    });
+
+    return students.map(s => {
+        const app = s.applications[0];
+        const docs = app?.documents || [];
+        const getStatus = (type) => docs.find(d => d.type === type)?.status || 'Pending';
+        
+        // Capitalize only first letter of status to match frontend ("Verified", "Pending", "Rejected")
+        const formatStatus = (type) => {
+            let st = getStatus(type);
+            if (!st) return 'Pending';
+            return st.charAt(0).toUpperCase() + st.slice(1).toLowerCase();
+        };
+
+        return {
+            id: s.id,
+            student: s.fullName,
+            course: s.course,
+            doc10th: formatStatus('DOB_PROOF'),
+            doc12th: formatStatus('FINAL_MARKSHEET'),
+            idProof: formatStatus('DOMICILE_DOCUMENT'),
+            photo: formatStatus('PHOTO'),
+            applicationId: app?.id
+        };
+    });
+};

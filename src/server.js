@@ -1,9 +1,7 @@
-import {config} from "dotenv";
+import "dotenv/config";
 import { connectDB,disconnectDB} from './config/db.js';
 import "./config/env.js";
 import app from "../app.js";
-
-config();
 
 
 const PORT=process.env.PORT||5001;

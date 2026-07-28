@@ -1,5 +1,5 @@
 import express from "express";
-import { uploadDocument, getMyDocuments, verifyDocument, rejectDocument, getApplicationDocuments } from "./document.controller.js";
+import { uploadDocument, getMyDocuments, verifyDocument, rejectDocument, getApplicationDocuments, getAllCollegeDocuments } from "./document.controller.js";
 import { verifyToken } from "../../middlewares/auth.middleware.js";
 import { allowRoles } from "../../middlewares/role.middleware.js";
 import { upload } from "../../middlewares/multer.middleware.js";
@@ -85,6 +85,14 @@ router.get(
     ),
 
     getApplicationDocuments
+);
+
+// Get all documents for a college
+router.get(
+    "/college",
+    verifyToken,
+    allowRoles("COLLEGE_ADMIN"),
+    getAllCollegeDocuments
 );
 
 export default router;
