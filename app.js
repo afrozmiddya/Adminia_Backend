@@ -29,7 +29,7 @@ app.use(
         defaultSrc: ["'self'"],
         scriptSrc: ["'self'"],
         styleSrc: ["'self'", "'unsafe-inline'"],
-        imgSrc: ["'self'", "data:", "https://your-project.supabase.co", "https://adminia-backend-m71j.onrender.com"],
+        imgSrc: ["'self'", "data:", "https://your-project.supabase.co", "https://admininiafrontend.netlify.app"],
         connectSrc: ["'self'"],
       },
     },
