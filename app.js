@@ -112,3 +112,13 @@ app.use((req, res) => {
 app.use(errorHandler);
 
 export default app;
+
+const allowedOrigins = [
+  ...
+];
+
+app.use(
+  cors({
+    ...
+  })
+);
