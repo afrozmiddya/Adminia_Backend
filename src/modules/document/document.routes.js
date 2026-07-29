@@ -1,5 +1,5 @@
 import express from "express";
-import { uploadDocument, getMyDocuments, verifyDocument, rejectDocument, getApplicationDocuments, getAllCollegeDocuments } from "./document.controller.js";
+import { uploadDocument, getMyDocuments, verifyDocument, rejectDocument, getApplicationDocuments, getAllCollegeDocuments, downloadStudentDocuments, downloadBulkDocuments } from "./document.controller.js";
 import { verifyToken } from "../../middlewares/auth.middleware.js";
 import { allowRoles } from "../../middlewares/role.middleware.js";
 import { upload } from "../../middlewares/multer.middleware.js";
@@ -91,8 +91,24 @@ router.get(
 router.get(
     "/college",
     verifyToken,
-    allowRoles("COLLEGE_ADMIN"),
+    allowRoles("COLLEGE_ADMIN", "SUPER_ADMIN"),
     getAllCollegeDocuments
+);
+
+// Download student documents
+router.post(
+    "/student",
+    verifyToken,
+    allowRoles("COLLEGE_ADMIN", "SUPER_ADMIN"),
+    downloadStudentDocuments
+);
+
+// Download bulk documents
+router.post(
+    "/bulk",
+    verifyToken,
+    allowRoles("COLLEGE_ADMIN", "SUPER_ADMIN"),
+    downloadBulkDocuments
 );
 
 export default router;

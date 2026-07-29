@@ -9,6 +9,6 @@ const router = express.Router();
 router.post("/create",verifyToken,allowRoles("COLLEGE_ADMIN"),createStudent);
 
 // Get students
-router.get("/", verifyToken, allowRoles("COLLEGE_ADMIN"), getStudents);
+router.get("/", verifyToken, allowRoles("COLLEGE_ADMIN", "SUPER_ADMIN"), getStudents);
 
 export default router;

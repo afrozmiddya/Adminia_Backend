@@ -119,10 +119,9 @@ export const createStudentService =
   };
 
 export const getStudentsService = async (collegeId) => {
+  const whereClause = collegeId ? { collegeId: collegeId } : {};
   const students = await prisma.student.findMany({
-    where: {
-      collegeId: collegeId,
-    },
+    where: whereClause,
     include: {
       user: {
         select: {

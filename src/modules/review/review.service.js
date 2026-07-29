@@ -12,9 +12,11 @@ export const getSubmittedApplicationsService =
         const applications =
             await prisma.application.findMany({
                 where: {
-                    student: {
-                        collegeId: user.collegeId,
-                    },
+                    ...(user.role !== "SUPER_ADMIN" && {
+                        student: {
+                            collegeId: user.collegeId,
+                        },
+                    }),
                     OR: [
                         { status: { not: "DRAFT" } },
                         { phase: { gt: 1 } }
@@ -45,10 +47,11 @@ export const getSingleApplicationService =
                 where: {
                     id,
 
-                    student: {
-                        collegeId:
-                            user.collegeId,
-                    },
+                    ...(user.role !== "SUPER_ADMIN" && {
+                        student: {
+                            collegeId: user.collegeId,
+                        },
+                    }),
                 },
 
                 include: {
@@ -96,6 +99,7 @@ export const approveApplicationService =
         // ==========================
 
         if (
+            user.role !== "SUPER_ADMIN" &&
             application.student.collegeId !==
             user.collegeId
         ) {
@@ -274,6 +278,7 @@ export const rejectApplicationService =
         }
 
         if (
+            user.role !== "SUPER_ADMIN" &&
             application.student.collegeId !==
             user.collegeId
         ) {
@@ -374,6 +379,7 @@ export const requestCorrectionService =
         // ==================================
 
         if (
+            user.role !== "SUPER_ADMIN" &&
             application.student.collegeId !==
             user.collegeId
         ) {

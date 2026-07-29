@@ -6,6 +6,8 @@ import { buildDocumentSummary }from "./document.helper.js";
 import { AppError }from "../../utils/AppError.js";
 import { createSystemLog } from "../../utils/systemLogs.js";
 import { AUDIT_ACTION, AUDIT_MODULE } from "../../constants/audit.constants.js";
+import fs from "fs";
+import { ZipArchive } from "archiver";
 
 export const uploadDocumentService = async (
     userId,
@@ -412,6 +414,7 @@ export const getApplicationDocumentsService = async (
     // ==========================================
 
     if (
+        user.role !== "SUPER_ADMIN" &&
         application.student.collegeId !==
         user.collegeId
     ) {
@@ -510,6 +513,7 @@ export const verifyDocumentService = async (
     // ==========================================
 
     if (
+        user.role !== "SUPER_ADMIN" &&
         document.application.student.collegeId !==
         user.collegeId
     ) {
@@ -695,6 +699,7 @@ export const rejectDocumentService = async (
     // ==========================================
 
     if (
+        user.role !== "SUPER_ADMIN" &&
         document.application.student.collegeId !==
         user.collegeId
     ) {
@@ -818,9 +823,11 @@ export const rejectDocumentService = async (
 
 };
 
-export const getAllCollegeDocumentsService = async (collegeId) => {
+export const getAllCollegeDocumentsService = async (user) => {
+    const whereClause = user.role === "SUPER_ADMIN" ? {} : { collegeId: user.collegeId };
+
     const students = await prisma.student.findMany({
-        where: { collegeId },
+        where: whereClause,
         include: {
             applications: {
                 include: { documents: true }
@@ -833,6 +840,7 @@ export const getAllCollegeDocumentsService = async (collegeId) => {
         const app = s.applications[0];
         const docs = app?.documents || [];
         const getStatus = (type) => docs.find(d => d.type === type)?.status || 'Pending';
+        const getUrl = (type) => docs.find(d => d.type === type)?.url || null;
         
         // Capitalize only first letter of status to match frontend ("Verified", "Pending", "Rejected")
         const formatStatus = (type) => {
@@ -849,7 +857,123 @@ export const getAllCollegeDocumentsService = async (collegeId) => {
             doc12th: formatStatus('FINAL_MARKSHEET'),
             idProof: formatStatus('DOMICILE_DOCUMENT'),
             photo: formatStatus('PHOTO'),
+            documentUrls: {
+                doc10th: getUrl('DOB_PROOF'),
+                doc12th: getUrl('FINAL_MARKSHEET'),
+                idProof: getUrl('DOMICILE_DOCUMENT'),
+                photo: getUrl('PHOTO')
+            },
             applicationId: app?.id
         };
     });
+};
+
+export const downloadStudentDocumentsService = async (studentId, user, res) => {
+    const student = await prisma.student.findUnique({
+        where: { id: studentId },
+        include: {
+            applications: {
+                include: { documents: true }
+            }
+        }
+    });
+
+    if (!student || (user.role !== "SUPER_ADMIN" && student.collegeId !== user.collegeId)) {
+        throw new AppError("Student not found or unauthorized", 404);
+    }
+
+    const app = student.applications[0];
+    if (!app || !app.documents || app.documents.length === 0) {
+        throw new AppError("No documents found for this student", 404);
+    }
+    
+    const validDocs = app.documents.filter(d => d.url);
+    if (validDocs.length === 0) {
+        throw new AppError("No valid documents found for this student", 404);
+    }
+
+    res.attachment(`${student.fullName.replace(/\s+/g, '_')}_documents.zip`);
+    const archive = new ZipArchive({ zlib: { level: 9 } });
+    archive.pipe(res);
+
+    for (const doc of app.documents) {
+        if (doc.url) {
+            try {
+                const response = await fetch(doc.url);
+                if (response.ok) {
+                    const buffer = await response.arrayBuffer();
+                    const ext = doc.url.split('.').pop().split('?')[0] || 'pdf';
+                    archive.append(Buffer.from(buffer), { name: `${doc.type}.${ext}` });
+                }
+            } catch (err) {
+                console.error(`Failed to fetch ${doc.url}`, err);
+            }
+        }
+    }
+
+    await archive.finalize();
+};
+
+export const downloadBulkDocumentsService = async (courses, user, res) => {
+    const whereClause = user.role === "SUPER_ADMIN" ? {} : { collegeId: user.collegeId };
+    if (courses && courses.length > 0) {
+        whereClause.course = { in: courses };
+    }
+
+    const students = await prisma.student.findMany({
+        where: whereClause,
+        include: {
+            applications: {
+                include: { documents: true }
+            }
+        }
+    });
+
+    // Check if there are any documents to download across all students
+    let hasValidDocs = false;
+    for (const student of students) {
+        const app = student.applications[0];
+        if (app && app.documents) {
+            if (app.documents.some(d => d.url)) {
+                hasValidDocs = true;
+                break;
+            }
+        }
+    }
+    
+    if (!hasValidDocs) {
+        throw new AppError("No valid documents found to download", 404);
+    }
+
+    res.attachment('bulk_documents.zip');
+    const archive = new ZipArchive({ zlib: { level: 9 } });
+    archive.pipe(res);
+
+    for (const student of students) {
+        const app = student.applications[0];
+        if (app && app.documents && app.documents.length > 0) {
+            // Diagram structure: {Year/Section} -> {Course Name} -> {Student ID_Name}
+            const yearStr = student.year ? student.year.toString() : 'Unknown_Year';
+            const courseStr = student.course ? student.course.replace(/[\/\\]/g, '_') : 'Unknown_Course';
+            const studentStr = `${student.id}_${student.fullName.replace(/[\/\\]/g, '_')}`;
+            const folderPath = `${yearStr}/${courseStr}/${studentStr}`;
+
+            for (const doc of app.documents) {
+                if (doc.url) {
+                    try {
+                        const response = await fetch(doc.url);
+                        if (response.ok) {
+                            const buffer = await response.arrayBuffer();
+                            const ext = doc.url.split('.').pop().split('?')[0] || 'pdf';
+                            archive.append(Buffer.from(buffer), { name: `${folderPath}/${doc.type}.${ext}` });
+                        }
+                    } catch (err) {
+                        console.error(`Failed to fetch ${doc.url}`, err);
+                    }
+                }
+            }
+        }
+    }
+
+    await archive.finalize();
 };

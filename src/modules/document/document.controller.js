@@ -1,4 +1,4 @@
-import { uploadDocumentService, getMyDocumentsService, verifyDocumentService, rejectDocumentService, getApplicationDocumentsService, getAllCollegeDocumentsService } from "./document.service.js";
+import { uploadDocumentService, getMyDocumentsService, verifyDocumentService, rejectDocumentService, getApplicationDocumentsService, getAllCollegeDocumentsService, downloadStudentDocumentsService, downloadBulkDocumentsService } from "./document.service.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
 import { successResponse } from "../../utils/response.js";
 // ==============================
@@ -8,9 +8,6 @@ import { successResponse } from "../../utils/response.js";
 export const uploadDocument =
     asyncHandler(
         async (req, res) => {
-
-
-
             const result =
                 await uploadDocumentService(
                     req.user.id,
@@ -32,11 +29,8 @@ export const uploadDocument =
 // ==============================
 
 export const getMyDocuments =
-
     asyncHandler(
         async (req, res) => {
-
-
             const result =
                 await getMyDocumentsService(
                     req.user.id
@@ -55,7 +49,6 @@ export const getMyDocuments =
 export const verifyDocument =
     asyncHandler(
         async (req, res) => {
-
             const result =
                 await verifyDocumentService(
                     req.params.id,
@@ -77,7 +70,6 @@ export const verifyDocument =
 export const rejectDocument =
     asyncHandler(
         async (req, res) => {
-
             const result =
                 await rejectDocumentService(
                     req.params.id,
@@ -100,7 +92,6 @@ export const rejectDocument =
 export const getApplicationDocuments =
     asyncHandler(
         async (req, res) => {
-
             const result =
                 await getApplicationDocumentsService(
                     req.params.applicationId,
@@ -124,12 +115,42 @@ export const getAllCollegeDocuments =
         async (req, res) => {
             const result =
                 await getAllCollegeDocumentsService(
-                    req.user.collegeId
+                    req.user
                 );
 
             return successResponse(res, {
                 message: "College documents fetched successfully",
                 data: result,
             });
+        }
+    );
+
+// ==============================
+// DOWNLOAD STUDENT DOCUMENTS
+// ==============================
+
+export const downloadStudentDocuments =
+    asyncHandler(
+        async (req, res) => {
+            await downloadStudentDocumentsService(
+                req.body.studentId,
+                req.user,
+                res
+            );
+        }
+    );
+
+// ==============================
+// DOWNLOAD BULK DOCUMENTS
+// ==============================
+
+export const downloadBulkDocuments =
+    asyncHandler(
+        async (req, res) => {
+            await downloadBulkDocumentsService(
+                req.body.courses,
+                req.user,
+                res
+            );
         }
     );
