@@ -29,11 +29,13 @@ app.use(
         defaultSrc: ["'self'"],
         scriptSrc: ["'self'"],
         styleSrc: ["'self'", "'unsafe-inline'"],
-        imgSrc: ["'self'", "data:", "https://your-project.supabase.co"],
+        imgSrc: ["'self'", "data:", "https://your-project.supabase.co", "http://localhost:5001"],
         connectSrc: ["'self'"],
       },
     },
     crossOriginEmbedderPolicy: false,
+    crossOriginResourcePolicy: false,
+    frameguard: false,
   })
 );
 

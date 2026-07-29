@@ -1,0 +1,1 @@
+const { PrismaClient } = require('@prisma/client'); const prisma = new PrismaClient(); async function main() { const app = await prisma.application.findUnique({ where: { id: '56d4ca23-48d7-4329-a750-a8a1c2dc8c55' } }); console.log(app); } main().finally(() => prisma.$disconnect());

@@ -286,6 +286,27 @@ export const submitPhase2Service =
                 application.formData
             );
 
+        // Check required documents
+        const REQUIRED_DOCUMENTS = [
+            "PHOTO",
+            "SIGNATURE",
+            "DOB_PROOF",
+            "ANTI_RAGGING_DECLARATION",
+            "DOMICILE_DOCUMENT",
+            "FINAL_MARKSHEET",
+        ];
+
+        const documents = await prisma.document.findMany({
+            where: { applicationId: application.id }
+        });
+
+        for (const reqDoc of REQUIRED_DOCUMENTS) {
+            const found = documents.find(d => d.type === reqDoc);
+            if (!found) {
+                errors.push(`Document not uploaded: ${reqDoc}`);
+            }
+        }
+
         if (errors.length > 0) {
 
             const error =

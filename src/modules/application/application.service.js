@@ -37,9 +37,9 @@ export const getMyApplicationService =
     let application =
       await prisma.application.findUnique({
         where: {
-          studentId:
-            student.id,
+          studentId: student.id,
         },
+        include: { documents: true }
       });
 
     // Create draft if missing

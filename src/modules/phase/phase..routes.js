@@ -6,20 +6,15 @@ import {allowRoles,} from "../../middlewares/role.middleware.js";
 
 const router = express.Router();
 
-// All routes protected
-router.use(verifyToken,allowRoles("COLLEGE_ADMIN"));
+// Get phase status - Allowed for STUDENTS and COLLEGE_ADMIN
+router.get("/status", verifyToken, allowRoles("COLLEGE_ADMIN", "STUDENT"), getPhaseStatus);
 
-// Get phase status
-router.get("/status",getPhaseStatus);
+// Phase 1 - Only COLLEGE_ADMIN
+router.patch("/phase1/enable", verifyToken, allowRoles("COLLEGE_ADMIN"), enablePhase1);
+router.patch("/phase1/disable", verifyToken, allowRoles("COLLEGE_ADMIN"), disablePhase1);
 
-// Phase 1
-router.patch("/phase1/enable",enablePhase1);
-
-router.patch("/phase1/disable",disablePhase1);
-
-// Phase 2
-router.patch("/phase2/enable",enablePhase2);
-
-router.patch("/phase2/disable",disablePhase2);
+// Phase 2 - Only COLLEGE_ADMIN
+router.patch("/phase2/enable", verifyToken, allowRoles("COLLEGE_ADMIN"), enablePhase2);
+router.patch("/phase2/disable", verifyToken, allowRoles("COLLEGE_ADMIN"), disablePhase2);
 
 export default router;

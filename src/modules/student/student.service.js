@@ -133,6 +133,10 @@ export const getStudentsService = async (collegeId) => {
         select: {
           name: true,
         }
+      },
+      applications: {
+        orderBy: { createdAt: 'desc' },
+        take: 1
       }
     },
     orderBy: {
@@ -140,18 +144,55 @@ export const getStudentsService = async (collegeId) => {
     }
   });
 
-  return students.map(s => ({
-    id: s.id,
-    name: s.fullName,
-    mobile: s.mobile,
-    email: s.user?.email || s.email || '',
-    course: s.course || 'N/A',
-    college: s.college?.name || 'N/A',
-    category: 'General', 
-    dob: 'N/A',
-    sex: 'N/A',
-    fatherName: s.guardianName || 'N/A',
-    rank: 'N/A',
-    session: s.year || '2025-26'
-  }));
+  return students.map(s => {
+    const app = s.applications && s.applications.length > 0 ? s.applications[0] : null;
+    const p1 = app?.formData?.phase1 || {};
+    const personal = p1.personalInformation || {};
+    const admission = p1.admissionDetails || {};
+    const guardian = p1.guardianDetails || {};
+    const contact = p1.contactDetails || {};
+    const education = p1.educationalBackground || {};
+
+    return {
+      id: s.id,
+      name: s.fullName,
+      mobile: s.mobile,
+      email: s.user?.email || s.email || '',
+      course: s.course || admission.course || 'N/A',
+      college: s.college?.name || 'N/A',
+      category: personal.category || 'General', 
+      dob: personal.dob || 'N/A',
+      sex: personal.sex || 'N/A',
+      fatherName: personal.fatherName || s.guardianName || 'N/A',
+      motherName: personal.motherName || 'N/A',
+      bloodGroup: personal.bloodGroup || 'N/A',
+      religion: personal.religion || 'N/A',
+      rank: admission.rank || 'N/A',
+      session: s.year || '2025-26',
+      admissionType: admission.admissionType || 'N/A',
+      aadhaar: personal.aadhaarNo || 'N/A',
+      abcId: personal.abcId || 'N/A',
+      district: contact.district || 'N/A',
+      guardian: {
+        name: guardian.name || s.guardianName || 'N/A',
+        relation: guardian.relation || 'N/A',
+        contact: guardian.contact || 'N/A'
+      },
+      contact: {
+        address: contact.address || 'N/A',
+        altMobile: contact.altMobile || 'N/A',
+        state: contact.state || 'N/A',
+        pin: contact.pin || 'N/A',
+        domicile: contact.domicile || 'N/A'
+      },
+      education: {
+        examType: education.examType || 'N/A',
+        board: education.board || 'N/A',
+        year: education.passingYear || 'N/A',
+        marks: education.marksObtained || 'N/A',
+        cgpa: education.dgpaCgpa || 'N/A',
+        division: education.classDivision || 'N/A'
+      }
+    };
+  });
 };

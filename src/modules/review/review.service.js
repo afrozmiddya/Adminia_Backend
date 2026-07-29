@@ -12,18 +12,13 @@ export const getSubmittedApplicationsService =
         const applications =
             await prisma.application.findMany({
                 where: {
-                    status: {
-                        in: [
-                            "SUBMITTED",
-                            "UNDER_REVIEW",
-                            "NEEDS_CORRECTION",
-                        ],
-                    },
-
                     student: {
-                        collegeId:
-                            user.collegeId,
+                        collegeId: user.collegeId,
                     },
+                    OR: [
+                        { status: { not: "DRAFT" } },
+                        { phase: { gt: 1 } }
+                    ]
                 },
 
                 include: {
