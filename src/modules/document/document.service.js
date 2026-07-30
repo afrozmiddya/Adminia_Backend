@@ -853,15 +853,19 @@ export const getAllCollegeDocumentsService = async (user) => {
             id: s.id,
             student: s.fullName,
             course: s.course,
-            doc10th: formatStatus('DOB_PROOF'),
-            doc12th: formatStatus('FINAL_MARKSHEET'),
-            idProof: formatStatus('DOMICILE_DOCUMENT'),
             photo: formatStatus('PHOTO'),
+            signature: formatStatus('SIGNATURE'),
+            dobProof: formatStatus('DOB_PROOF'),
+            antiRagging: formatStatus('ANTI_RAGGING_DECLARATION'),
+            domicile: formatStatus('DOMICILE_DOCUMENT'),
+            finalMarksheet: formatStatus('FINAL_MARKSHEET'),
             documentUrls: {
-                doc10th: getUrl('DOB_PROOF'),
-                doc12th: getUrl('FINAL_MARKSHEET'),
-                idProof: getUrl('DOMICILE_DOCUMENT'),
-                photo: getUrl('PHOTO')
+                photo: getUrl('PHOTO'),
+                signature: getUrl('SIGNATURE'),
+                dobProof: getUrl('DOB_PROOF'),
+                antiRagging: getUrl('ANTI_RAGGING_DECLARATION'),
+                domicile: getUrl('DOMICILE_DOCUMENT'),
+                finalMarksheet: getUrl('FINAL_MARKSHEET')
             },
             applicationId: app?.id
         };

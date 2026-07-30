@@ -146,11 +146,15 @@ export const getStudentsService = async (collegeId) => {
   return students.map(s => {
     const app = s.applications && s.applications.length > 0 ? s.applications[0] : null;
     const p1 = app?.formData?.phase1 || {};
+    const p2 = app?.formData?.phase2 || {};
+    
     const personal = p1.personalInformation || {};
+    const p2Personal = p2.personalInformation || {};
     const admission = p1.admissionDetails || {};
-    const guardian = p1.guardianDetails || {};
-    const contact = p1.contactDetails || {};
-    const education = p1.educationalBackground || {};
+    const identity = p1.identityCitizenship || {};
+    const guardian = p2.guardianDetails || {};
+    const contact = p2.contactDetails || {};
+    const education = p2.educationalDetails || {};
 
     return {
       id: s.id,
@@ -159,38 +163,38 @@ export const getStudentsService = async (collegeId) => {
       email: s.user?.email || s.email || '',
       course: s.course || admission.course || 'N/A',
       college: s.college?.name || 'N/A',
-      category: personal.category || 'General', 
+      category: admission.admissionCategory || 'General', 
       dob: personal.dob || 'N/A',
       sex: personal.sex || 'N/A',
       fatherName: personal.fatherName || s.guardianName || 'N/A',
       motherName: personal.motherName || 'N/A',
-      bloodGroup: personal.bloodGroup || 'N/A',
-      religion: personal.religion || 'N/A',
-      rank: admission.rank || 'N/A',
+      bloodGroup: p2Personal.bloodGroup || 'N/A',
+      religion: p2Personal.religion || 'N/A',
+      rank: admission.entranceRank || 'N/A',
       session: s.year || '2025-26',
       admissionType: admission.admissionType || 'N/A',
-      aadhaar: personal.aadhaarNo || 'N/A',
-      abcId: personal.abcId || 'N/A',
+      aadhaar: identity.aadhaarNumber || 'N/A',
+      abcId: identity.abcId || 'N/A',
       district: contact.district || 'N/A',
       guardian: {
-        name: guardian.name || s.guardianName || 'N/A',
-        relation: guardian.relation || 'N/A',
-        contact: guardian.contact || 'N/A'
+        name: guardian.guardianName || s.guardianName || 'N/A',
+        relation: guardian.relationWithStudent || 'N/A',
+        contact: guardian.contactNo || 'N/A'
       },
       contact: {
-        address: contact.address || 'N/A',
-        altMobile: contact.altMobile || 'N/A',
+        address: contact.studentAddress || 'N/A',
+        altMobile: contact.alternateMobile || 'N/A',
         state: contact.state || 'N/A',
-        pin: contact.pin || 'N/A',
-        domicile: contact.domicile || 'N/A'
+        pin: contact.pinCode || 'N/A',
+        domicile: contact.domicileType || 'N/A'
       },
       education: {
-        examType: education.examType || 'N/A',
-        board: education.board || 'N/A',
+        examType: education.examinationType || 'N/A',
+        board: education.boardCouncil || 'N/A',
         year: education.passingYear || 'N/A',
         marks: education.marksObtained || 'N/A',
-        cgpa: education.dgpaCgpa || 'N/A',
-        division: education.classDivision || 'N/A'
+        cgpa: education.division || 'N/A',
+        division: education.division || 'N/A'
       }
     };
   });

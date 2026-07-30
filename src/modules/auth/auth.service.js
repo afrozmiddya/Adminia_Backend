@@ -33,7 +33,10 @@ export const loginSuperAdminService = async (email, password) => {
 };
 
 export const loginCollegeAdminService = async (email, password) => {
-  const user = await prisma.user.findUnique({ where: { email } });
+  const user = await prisma.user.findUnique({ 
+    where: { email },
+    include: { college: true }
+  });
 
   if (!user) {
     throw { status: 401, message: "Invalid credentials" };
@@ -63,6 +66,7 @@ export const loginCollegeAdminService = async (email, password) => {
       email: user.email,
       role: user.role,
       collegeId: user.collegeId,
+      college: user.college,
     },
   };
 };
@@ -70,7 +74,7 @@ export const loginCollegeAdminService = async (email, password) => {
 export const loginStudentService = async (email, password) => {
   const user = await prisma.user.findUnique({
     where: { email },
-    include: { student: true },
+    include: { student: true, college: true },
   });
 
   if (!user) {
@@ -105,6 +109,7 @@ export const loginStudentService = async (email, password) => {
       email: user.email,
       role: user.role,
       collegeId: user.collegeId,
+      college: user.college,
       student: user.student,
     },
   };
