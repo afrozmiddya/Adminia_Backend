@@ -80,18 +80,21 @@ export const getStudents = async (req, res) => {
                 college: {
                     select: { name: true }
                 },
-                applications: {
-                    orderBy: { createdAt: 'desc' },
-                    take: 1
-                }
+                applications: true
             },
             orderBy: { createdAt: 'desc' }
         });
 
+        // Map 1-to-1 applications relation to an array format for frontend compatibility
+        const mappedStudents = students.map(s => ({
+            ...s,
+            applications: s.applications ? [s.applications] : []
+        }));
+
         return successResponse(res, {
             status: 200,
             message: "Students fetched successfully",
-            data: students
+            data: mappedStudents
         });
     } catch (error) {
         console.error("Error fetching students:", error);
