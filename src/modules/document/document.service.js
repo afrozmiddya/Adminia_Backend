@@ -837,7 +837,7 @@ export const getAllCollegeDocumentsService = async (user) => {
     });
 
     return students.map(s => {
-        const app = s.applications[0];
+        const app = s.applications;
         const docs = app?.documents || [];
         const getStatus = (type) => docs.find(d => d.type === type)?.status || 'Pending';
         const getUrl = (type) => docs.find(d => d.type === type)?.url || null;
@@ -886,7 +886,7 @@ export const downloadStudentDocumentsService = async (studentId, user, res) => {
         throw new AppError("Student not found or unauthorized", 404);
     }
 
-    const app = student.applications[0];
+    const app = student.applications;
     if (!app || !app.documents || app.documents.length === 0) {
         throw new AppError("No documents found for this student", 404);
     }
@@ -936,7 +936,7 @@ export const downloadBulkDocumentsService = async (courses, user, res) => {
     // Check if there are any documents to download across all students
     let hasValidDocs = false;
     for (const student of students) {
-        const app = student.applications[0];
+        const app = student.applications;
         if (app && app.documents) {
             if (app.documents.some(d => d.url)) {
                 hasValidDocs = true;
@@ -954,7 +954,7 @@ export const downloadBulkDocumentsService = async (courses, user, res) => {
     archive.pipe(res);
 
     for (const student of students) {
-        const app = student.applications[0];
+        const app = student.applications;
         if (app && app.documents && app.documents.length > 0) {
             // Diagram structure: {Year/Section} -> {Course Name} -> {Student ID_Name}
             const yearStr = student.year ? student.year.toString() : 'Unknown_Year';

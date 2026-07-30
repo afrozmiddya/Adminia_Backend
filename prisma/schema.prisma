@@ -49,9 +49,11 @@ model College {
 model PhaseSetting {
   id            String   @id @default(uuid())
   collegeId     String   @unique
-  phase1Enabled Boolean  @default(false)
-  phase2Enabled Boolean  @default(false)
-  createdAt     DateTime @default(now())
+  phase1Enabled  Boolean   @default(false)
+  phase2Enabled  Boolean   @default(false)
+  phase1Deadline DateTime?
+  phase2Deadline DateTime?
+  createdAt      DateTime  @default(now())
   updatedAt     DateTime @updatedAt
   college       College  @relation(fields: [collegeId], references: [id])
 }

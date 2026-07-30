@@ -29,7 +29,7 @@ export const verifyToken = (
 
     next();
 
-  } catch (error) {
+  } catch (error) { console.error(" verifyToken error:", error);
 
     return res.status(401).json({
       success: false,

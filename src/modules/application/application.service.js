@@ -11,6 +11,8 @@ import {
 } from "../../constants/application.constants.js";
 
 import { AppError } from "../../utils/AppError.js";
+import { getPhaseStatusService } from "../phase/phase.service.js";
+
 // =======================================
 // GET APPLICATION
 // =======================================
@@ -94,13 +96,7 @@ export const saveDraftService =
     }
 
     // Phase validation
-    const phaseSetting =
-      await prisma.phaseSetting.findUnique({
-        where: {
-          collegeId:
-            student.collegeId,
-        },
-      });
+    const phaseSetting = await getPhaseStatusService(student.collegeId);
 
     if (
       !phaseSetting ||
@@ -224,13 +220,7 @@ export const submitApplicationService =
     }
 
     // Phase validation
-    const phaseSetting =
-      await prisma.phaseSetting.findUnique({
-        where: {
-          collegeId:
-            student.collegeId,
-        },
-      });
+    const phaseSetting = await getPhaseStatusService(student.collegeId);
 
     if (
       !phaseSetting ||

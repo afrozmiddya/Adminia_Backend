@@ -20,6 +20,30 @@ export const getPhaseStatusService =
         });
     }
 
+    // Dynamic check for deadlines
+    let updated = false;
+    const now = new Date();
+
+    if (phaseSetting.phase1Enabled && phaseSetting.phase1Deadline && now > phaseSetting.phase1Deadline) {
+      phaseSetting.phase1Enabled = false;
+      updated = true;
+    }
+
+    if (phaseSetting.phase2Enabled && phaseSetting.phase2Deadline && now > phaseSetting.phase2Deadline) {
+      phaseSetting.phase2Enabled = false;
+      updated = true;
+    }
+
+    if (updated) {
+      phaseSetting = await prisma.phaseSetting.update({
+        where: { collegeId },
+        data: {
+          phase1Enabled: phaseSetting.phase1Enabled,
+          phase2Enabled: phaseSetting.phase2Enabled
+        }
+      });
+    }
+
     return phaseSetting;
   };
 
