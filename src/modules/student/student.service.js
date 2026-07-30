@@ -133,10 +133,7 @@ export const getStudentsService = async (collegeId) => {
           name: true,
         }
       },
-      applications: {
-        orderBy: { createdAt: 'desc' },
-        take: 1
-      }
+      applications: true
     },
     orderBy: {
       createdAt: 'desc',
@@ -144,7 +141,7 @@ export const getStudentsService = async (collegeId) => {
   });
 
   return students.map(s => {
-    const app = s.applications && s.applications.length > 0 ? s.applications[0] : null;
+    const app = s.applications;
     const p1 = app?.formData?.phase1 || {};
     const p2 = app?.formData?.phase2 || {};
     
