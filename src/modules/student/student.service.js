@@ -12,39 +12,37 @@ export const createStudentService =
       email,
       course,
       year,
+      dob,
     } = data;
 
-    // Check existing email
+    // Check existing email (using mobile as unique User ID)
     const existingUser =
       await prisma.user.findUnique({
-        where: { email },
+        where: { email: mobile },
       });
 
     if (existingUser) {
       throw new Error(
-        "Student email already exists"
+        "Student with this mobile number already exists"
       );
     }
 
-    // Hash password
+    // Hash password (using dob as password)
     const hashedPassword =
-      await bcrypt.hash(mobile, 10);
+      await bcrypt.hash(dob || mobile, 10);
 
     // Transaction
     const result =
       await prisma.$transaction(
         async (tx) => {
 
-          // Create user
+          // Create user with mobile as email
           const user =
             await tx.user.create({
               data: {
                 name: fullName,
-
-                email,
-
-                password:
-                  hashedPassword,
+                email: mobile,
+                password: hashedPassword,
 
                 role: "STUDENT",
 
@@ -71,12 +69,12 @@ export const createStudentService =
 
                 course,
 
-                year,
-
-                collegeId:
-                  currentUser.collegeId,
-
+                course,
+                year: parseInt(year),
+                collegeId: currentUser.collegeId,
                 userId: user.id,
+                email,
+                dob,
               },
             });
 

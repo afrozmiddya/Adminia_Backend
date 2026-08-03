@@ -3,8 +3,11 @@ import express from "express";
 import {
   loginSuperAdmin,
   loginCollegeAdmin,
-  loginStudent
+  loginStudent,
+  changePassword
 } from "./auth.controller.js";
+
+import { verifyToken } from "../../middlewares/auth.middleware.js";
 
 import { validate } from "../../middlewares/validate.middleware.js";
 
@@ -33,6 +36,12 @@ router.post(
   authRateLimiter,
   validate(loginSchema),
   loginStudent
+);
+
+router.patch(
+  "/change-password",
+  verifyToken,
+  changePassword
 );
 
 export default router;

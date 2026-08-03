@@ -114,3 +114,34 @@ export const loginStudentService = async (email, password) => {
     },
   };
 };
+
+export const changePasswordService = async (userId, currentPassword, newPassword) => {
+  if (userId === "SUPER_ADMIN") {
+    // Currently, SUPER_ADMIN password is tied to env var, so we shouldn't allow changing it here easily
+    // or we'd need to update the .env file. Throw an error for now.
+    throw { status: 400, message: "Super Admin password cannot be changed from the dashboard." };
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+  });
+
+  if (!user) {
+    throw { status: 404, message: "User not found" };
+  }
+
+  const isMatch = await bcrypt.compare(currentPassword, user.password);
+  
+  if (!isMatch) {
+    throw { status: 400, message: "Incorrect current password" };
+  }
+
+  const hashedNewPassword = await bcrypt.hash(newPassword, 10);
+
+  await prisma.user.update({
+    where: { id: userId },
+    data: { password: hashedNewPassword },
+  });
+
+  return { success: true, message: "Password updated successfully" };
+};

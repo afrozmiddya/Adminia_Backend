@@ -41,7 +41,7 @@ export const uploadDocumentService = async (
     // Temporary response for testing
     // Step 2 : Find student's application
 
-    const application = student.applications[0];
+    const application = student.applications;
 
     if (!application) {
 
@@ -323,7 +323,7 @@ export const getMyDocumentsService = async (
     // Step 2 : Get application
 
     const application =
-        student.applications[0];
+        student.applications;
 
     if (!application) {
 

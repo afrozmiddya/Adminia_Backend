@@ -66,6 +66,8 @@ model Student {
   fullName     String
   guardianName String
   mobile       String
+  email        String?
+  dob          String?
   userId       String?      @unique
   year         Int
   updatedAt    DateTime     @updatedAt
